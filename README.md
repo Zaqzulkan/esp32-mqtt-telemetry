@@ -2,7 +2,7 @@
 
 The firmware half of a small IoT pipeline. A Seeed XIAO ESP32S3 reads temperature and humidity and sends them to an EMQX broker. From there the data is meant to go to InfluxDB, and Grafana draws the pretty lines.
 
-The name says dummy because it is a practice run. The code tries to behave like an adult anyway.
+It is a practice run, but the code tries to behave like an adult anyway.
 
 ```
 SHT31 -> XIAO ESP32S3 -> MQTT -> EMQX -> InfluxDB -> Grafana

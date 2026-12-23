@@ -1,47 +1,29 @@
-# Sensor to Dashboard: ESP32, EMQX, InfluxDB, Grafana
+# ESP32 MQTT Telemetry
 
-The firmware half of a small IoT pipeline. A Seeed XIAO ESP32S3 reads temperature and humidity and sends them to an EMQX broker. From there the data is meant to go to InfluxDB, and Grafana draws the pretty lines.
+Firmware for a XIAO ESP32S3 that reads an SHT31 and publishes temperature and humidity to an EMQX broker every 5 seconds. I made it to try the EMQX, InfluxDB and Grafana setup. Only the firmware is in this repo, the server side isn't.
 
-It is a practice run, but the code tries to behave like an adult anyway.
-
-```
-SHT31 -> XIAO ESP32S3 -> MQTT -> EMQX -> InfluxDB -> Grafana
-         (this repo)            (your server)
-```
-
-## What it does
-
-- Opens its own Wi-Fi portal called `MyDevice` when it knows no network, so no Wi-Fi password lives in the code.
-- Builds its MQTT client ID from the MAC address. Two devices never fight over the same name.
-- Reads the SHT31 every 5 seconds and skips the reading when it is not a number.
-- Connects again by itself when Wi-Fi or the broker goes away.
-
-Topic: `devices/<client id>/telemetry`
+The topic is `devices/<client id>/telemetry` and the payload looks like this:
 
 ```json
 {"temp": 27.41, "hum": 63.20}
 ```
 
-The message is retained, so a new subscriber gets the last value at once.
+The client ID comes from the MAC address, so you can flash the same code to more than one board.
+
+## Setup
+
+1. Open the folder in PlatformIO.
+2. Change the broker address, user and password in `src/main.cpp`.
+3. Upload.
+4. Connect to the WiFi called `MyDevice` with your phone and choose your network there. This is done with WiFiManager, so the WiFi password isn't in the code.
+
+Serial monitor is 115200.
 
 ## Files
 
-| File | Job |
-|---|---|
-| `src/main.cpp` | Settings and the main loop |
-| `src/wifi_manager.cpp` | Portal, connection, reconnection |
-| `src/MQTT.cpp` | Broker, topic and payload |
-| `src/sensor.cpp` | SHT31 on I2C, address 0x44 |
+- `main.cpp` has the settings and the loop
+- `wifi_manager.cpp` for the WiFi portal and reconnecting
+- `MQTT.cpp` for connecting to the broker and publishing
+- `sensor.cpp` for the SHT31 (0x44)
 
-## Build it
-
-1. Open the folder in PlatformIO. The libraries install themselves.
-2. Put the address and the login of your broker in `src/main.cpp`.
-3. Upload, connect your phone to `MyDevice` and choose your Wi-Fi.
-4. Watch the serial monitor at 115200 baud.
-
-The server side is not in this repo. You need a broker, a rule that writes to InfluxDB and a Grafana panel.
-
-## Next
-
-TLS on port 8883. Plain MQTT is fine on a desk and nowhere else.
+It uses port 1883 without TLS, so only use it on your own network for now.
